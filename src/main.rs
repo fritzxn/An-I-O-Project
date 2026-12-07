@@ -1,4 +1,4 @@
-use std::{env, error::Error, fs, process};
+use std::{env, error::{self, Error}, fs, process};
 use An_I_O_Project::{search, search_case_insensitive};
 
 fn main() {
@@ -38,13 +38,20 @@ struct Config {
 }
 
 impl Config {
-    fn build(args: &[String]) -> Result<Config, &'static str> {
-        if args.len() < 3 {
-            return Err("not enough arguments")
-        }
+    fn build(
+        mut args: impl Iterator<Item = String>,
+    ) -> Result<Config, &'static str> {
+        args.next();
 
-        let query = args[1].clone();
-        let file_path = args[2].clone();
+        let query = match args.next() {
+            Some(arg) => arg,
+            None => return Err("didnt get a query string"),
+        };
+
+        let file_path = match args.next() {
+            Some(arg) => arg,
+            None => return Err("didnt get a file path")
+        };
 
         let ignore_case = env::var("IGNORE_CASE").is_ok();
 
